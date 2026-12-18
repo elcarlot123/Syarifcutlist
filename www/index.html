@@ -6,47 +6,106 @@
   <title>Syarifcutlist - 2D CutList Optimizer</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; background: #eceff1; color: #222; }
-    .topbar { background: #37474f; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
-    .topbar-title { font-weight: bold; font-size: 16px; }
-    .icon-btn { background: transparent; color: #fff; border: none; font-size: 20px; padding: 4px 8px; cursor: pointer; }
-    .container { padding: 8px; max-width: 920px; margin: auto; padding-bottom: 80px; }
-    .card { background: #fff; border-radius: 6px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); overflow: hidden; }
-    .card-header { background: #607d8b; color: #fff; padding: 8px 12px; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .card-body { padding: 10px; }
-    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    label.field { font-size: 11px; color: #455a64; display: flex; flex-direction: column; flex: 1; min-width: 72px; }
-    input, select { padding: 6px; font-size: 13px; border-radius: 4px; border: 1px solid #cfd8dc; margin-top: 2px; background: #fff; }
-    button { padding: 7px 10px; font-size: 13px; border-radius: 4px; border: none; font-weight: bold; cursor: pointer; background: #1f6feb; color: #fff; }
-    button.secondary { background: #607d8b; }
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #e0e0e0; padding: 5px; text-align: left; white-space: nowrap; }
-    th { background: #f5f7f8; color: #37474f; }
-    td input { width: 66px; padding: 4px; font-size: 12px; margin: 0; }
-    td input.wide { width: 92px; }
-    .row-actions button { padding: 3px 6px; font-size: 11px; margin-right: 3px; }
-    .btn-on { background: #2e7d32; }
-    .btn-off { background: #90a4ae; }
-    .btn-del { background: #c62828; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #e6e9ec; color: #222; }
 
-    /* Menu dropdown per section (≡) */
-    .menu-box { position: relative; }
+    /* Header gelap seperti referensi */
+    .app-header {
+      background: #2c3e46; color: #fff; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .app-title { font-weight: bold; font-size: 16px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .hdr-btn {
+      background: transparent; color: #fff; border: none; font-size: 18px;
+      padding: 4px 8px; cursor: pointer; border-radius: 4px;
+    }
+    .hdr-btn:active { background: rgba(255,255,255,0.15); }
+
+    .container { padding: 8px; max-width: 920px; margin: auto; padding-bottom: 92px; }
+
+    /* Section / Card bergaya collapsible */
+    .section-card {
+      background: #fff; margin-bottom: 10px; border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12); position: relative;
+    }
+    .section-bar {
+      background: #8d99a2; color: #fff; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: bold; font-size: 14px; border-radius: 4px 4px 0 0;
+    }
+    .section-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .section-right { display: flex; align-items: center; gap: 4px; position: relative; }
+    .sec-icon-btn {
+      background: transparent; color: #fff; border: none; font-size: 17px;
+      padding: 2px 7px; cursor: pointer; border-radius: 3px;
+    }
+    .sec-body { padding: 8px; }
+    .sec-body.collapsed { display: none; }
+
+    /* Dropdown menu (≡) */
     .dropdown-menu {
-      display: none; position: absolute; right: 0; top: 100%; background: #fff; color: #222;
-      min-width: 220px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.22); z-index: 50; border: 1px solid #cfd8dc;
+      display: none; position: absolute; right: 0; top: 100%;
+      background: #fff; color: #222; min-width: 225px;
+      border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      z-index: 80; border: 1px solid #cfd8dc;
     }
     .dropdown-menu.open { display: block; }
-    .dropdown-item {
-      display: block; width: 100%; text-align: left; background: transparent; color: #222;
-      font-weight: normal; font-size: 13px; padding: 9px 12px; border-bottom: 1px solid #f0f0f0; border-radius: 0;
+    .menu-item {
+      display: block; width: 100%; text-align: left; background: #fff; color: #222;
+      border: none; border-bottom: 1px solid #eeeeee; padding: 11px 14px;
+      font-size: 13px; font-weight: normal; cursor: pointer;
     }
-    .dropdown-item:last-child { border-bottom: none; }
-    .dropdown-item:hover { background: #f1f5f9; }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:active { background: #f1f5f9; }
 
-    /* Options toggle list */
-    .opt-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; gap: 10px; }
-    .opt-item:last-child { border-bottom: none; }
+    /* Tabel grid mirip spreadsheet */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #dfe4e8; padding: 4px 6px; text-align: left; white-space: nowrap; }
+    th { background: #f8f9fa; color: #333; font-weight: bold; }
+    tr:nth-child(even) td { background: #fbfcfd; }
+    td input {
+      width: 68px; padding: 4px; border: 1px solid transparent;
+      background: transparent; font-size: 13px; color: #111; border-radius: 3px;
+    }
+    td input:focus { border-color: #1976d2; background: #fff; outline: none; }
+    td input.wide { width: 92px; }
+    .mini-btn {
+      padding: 3px 6px; font-size: 11px; border: none; border-radius: 3px;
+      cursor: pointer; font-weight: bold; color: #fff; margin-right: 2px;
+    }
+    .on-btn { background: #2e7d32; }
+    .off-btn { background: #90a4ae; }
+    .del-btn { background: #c62828; }
+
+    /* Baris kontrol jumlah baris (3 / 5 / 10, default 5) */
+    .quick-row-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 8px; padding-top: 6px; border-top: 1px dashed #e0e0e0;
+    }
+    .quick-row-bar span { font-size: 12px; color: #546e7a; font-weight: bold; }
+    .quick-row-bar select {
+      padding: 5px 8px; border: 1px solid #cfd8dc; border-radius: 4px;
+      font-size: 12px; font-weight: bold; background: #fff; color: #222;
+    }
+    .act-btn {
+      padding: 6px 10px; border: none; border-radius: 4px; font-size: 12px;
+      font-weight: bold; cursor: pointer; background: #1976d2; color: #fff;
+    }
+    .act-btn.sec { background: #546e7a; }
+    .act-btn.grn { background: #2e7d32; }
+    .act-btn.red { background: #c62828; }
+
+    /* Options toggle */
+    .opt-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 4px; border-bottom: 1px solid #f0f0f0; font-size: 13px; gap: 10px;
+    }
+    .opt-row:last-child { border-bottom: none; }
+    .opt-row input[type="number"] {
+      width: 78px; padding: 5px; border: 1px solid #cfd8dc; border-radius: 4px; text-align: right;
+    }
     .switch { position: relative; display: inline-block; width: 42px; height: 22px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; inset: 0; background: #b0bec5; transition: .2s; border-radius: 22px; }
@@ -54,350 +113,455 @@
     input:checked + .slider { background: #1976d2; }
     input:checked + .slider:before { transform: translateX(20px); }
 
-    /* Toolbar tampilan denah */
-    .toolbar {
-      display: flex; align-items: center; gap: 4px; padding: 6px; background: #fafafa;
-      border: 1px solid #ddd; border-radius: 6px; overflow-x: auto; margin-bottom: 10px;
+    /* Canvas Toolbar seperti referensi */
+    .canvas-toolbar {
+      display: flex; align-items: center; gap: 3px; padding: 6px;
+      background: #fff; border: 1px solid #dcdcdc; border-radius: 4px;
+      overflow-x: auto; margin-bottom: 10px;
     }
-    .tool-btn { background: transparent; color: #555; border: 1px solid transparent; border-radius: 4px; padding: 6px 8px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
-    .tool-btn.active { background: #cfd8dc; color: #111; border-color: #90a4ae; }
-    .sep { width: 1px; height: 22px; background: #ccc; margin: 0 2px; flex-shrink: 0; }
+    .tb-btn {
+      background: transparent; color: #5f6368; border: 1px solid transparent;
+      border-radius: 3px; padding: 5px 8px; font-size: 13px; font-weight: bold;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .tb-btn.active { background: #dce3e8; color: #111; border-color: #b0bec5; }
+    .tb-sep { width: 1px; height: 20px; background: #dcdcdc; margin: 0 2px; flex-shrink: 0; }
 
-    .sheet-wrapper { margin-bottom: 14px; }
-    .sheet-label { font-size: 12px; font-weight: bold; color: #455a64; margin-bottom: 4px; }
-    .canvas-viewport { width: 100%; overflow: auto; border: 1px solid #cfd8dc; background: #fff; border-radius: 4px; padding: 6px; touch-action: pan-x pan-y; }
+    .sheet-box { margin-bottom: 14px; }
+    .sheet-title { font-size: 12px; font-weight: bold; color: #455a64; margin-bottom: 4px; }
+    .canvas-scroll {
+      width: 100%; overflow: auto; border: 1px solid #e0e0e0;
+      background: #fff; padding: 6px; border-radius: 3px;
+    }
     canvas { display: block; margin: auto; }
 
-    /* Floating Run Button */
-    .fab-run {
-      position: fixed; right: 16px; bottom: 16px; width: 54px; height: 54px; border-radius: 50%;
-      background: #2e7d32; color: #fff; font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 30;
+    .stats-table td { border: none; border-bottom: 1px solid #f0f0f0; padding: 6px 4px; font-size: 13px; }
+    .stats-table td:first-child { color: #333; width: 52%; }
+    .stats-table td:last-child { text-align: right; font-weight: 500; }
+
+    /* Floating green play button */
+    .fab-play {
+      position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px;
+      border-radius: 50%; background: #2b8a3e; color: #fff; border: none;
+      font-size: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); z-index: 40; cursor: pointer;
     }
 
-    /* Modal Settings */
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 60; justify-content: center; align-items: center; padding: 12px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: #fff; width: 100%; max-width: 440px; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
-    .modal-header { padding: 12px 14px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; }
-    .modal-body { padding: 12px 14px; max-height: 75vh; overflow-y: auto; }
-    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .setting-row > span { font-size: 13px; color: #222; flex: 1; }
-    .setting-row select, .setting-row input[type="number"] { width: 165px; margin-top: 0; }
-    .modal-footer { padding: 10px 14px; border-top: 1px solid #e0e0e0; display: flex; justify-content: flex-end; gap: 8px; }
+    /* Toast notifikasi di bawah seperti referensi */
+    .toast-pill {
+      display: none; position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+      background: #fff; color: #222; padding: 10px 16px; border-radius: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22); font-size: 13px; font-weight: 500;
+      z-index: 90; align-items: center; gap: 8px; max-width: 88vw;
+    }
+    .toast-pill.show { display: flex; }
+
+    /* Modal Settings & Project */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 120; justify-content: center; align-items: center; padding: 12px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 430px; border-radius: 6px; overflow: hidden; }
+    .modal-hd { padding: 12px 14px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 16px; }
+    .modal-bd { padding: 12px 14px; max-height: 75vh; overflow-y: auto; }
+    .set-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; }
+    .set-row select, .set-row input { width: 165px; padding: 6px; border: 1px solid #cfd8dc; border-radius: 4px; }
+    .modal-ft { padding: 10px 14px; border-top: 1px solid #e0e0e0; display: flex; justify-content: flex-end; gap: 8px; }
+    .proj-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 4px; margin-bottom: 6px; background: #f8fafc; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <span class="topbar-title">Syarifcutlist</span>
-    <button class="icon-btn" title="Settings" onclick="openSettings()">&#9881;</button>
+  <div class="app-header">
+    <span class="app-title">Syarifcutlist</span>
+    <div class="header-actions">
+      <button type="button" class="hdr-btn" title="Saved files" onclick="openProjectModal()">&#128193;</button>
+      <button type="button" class="hdr-btn" title="Settings" onclick="openSettings()">&#9881;</button>
+      <button type="button" class="hdr-btn" title="New blank file" onclick="newBlankFile()">&#8942;</button>
+    </div>
   </div>
 
   <div class="container">
     <!-- PANELS -->
-    <div class="card">
-      <div class="card-header">
-        <span>Panels</span>
-        <div class="menu-box">
-          <button class="icon-btn" onclick="toggleMenu('menuPanels', event)">&#9776;</button>
+    <div class="section-card">
+      <div class="section-bar">
+        <div class="section-left" onclick="toggleSection('panelsBody')">
+          <span>&#9638; Panels</span>
+        </div>
+        <div class="section-right">
+          <button type="button" class="sec-icon-btn" onclick="toggleMenu('menuPanels', event)">&#9776;</button>
+          <button type="button" class="sec-icon-btn" onclick="toggleSection('panelsBody')">&#8964;</button>
           <div class="dropdown-menu" id="menuPanels">
-            <button class="dropdown-item" onclick="addPanelRow()">Add new line</button>
-            <button class="dropdown-item" onclick="loadList('panels')">Load list</button>
-            <button class="dropdown-item" onclick="saveList('panels')">Save list</button>
-            <button class="dropdown-item" onclick="toggleAllRows('panels')">Enable / Disable all</button>
-            <button class="dropdown-item" onclick="clearRows('panels')">Clear</button>
-            <button class="dropdown-item" onclick="exportCSV('panels')">Export to CSV</button>
-            <button class="dropdown-item" onclick="triggerImportCSV('panels')">Import from CSV</button>
-            <button class="dropdown-item" onclick="fillLabelsWithDimensions('panels')">Fill in labels with dimensions</button>
+            <button type="button" class="menu-item" onclick="addRows('panels')">Add new line</button>
+            <button type="button" class="menu-item" onclick="openProjectModal()">Load list</button>
+            <button type="button" class="menu-item" onclick="quickSaveProject()">Save list</button>
+            <button type="button" class="menu-item" onclick="toggleEnableAll('panels')">Enable / Disable all</button>
+            <button type="button" class="menu-item" onclick="clearTable('panels')">Clear</button>
+            <button type="button" class="menu-item" onclick="exportCSV('panels')">Export to CSV</button>
+            <button type="button" class="menu-item" onclick="triggerImport('panels')">Import from CSV</button>
+            <button type="button" class="menu-item" onclick="fillLabels('panels')">Fill in labels with dimensions</button>
           </div>
         </div>
       </div>
-      <div class="card-body">
+      <div class="sec-body" id="panelsBody">
         <div class="table-wrap">
           <table>
             <thead>
               <tr><th id="thP1">Length</th><th id="thP2">Width</th><th>Qty</th><th>Material</th><th>Label</th><th>Aksi</th></tr>
             </thead>
-            <tbody id="panelsBody"></tbody>
+            <tbody id="panelsTbody"></tbody>
           </table>
+        </div>
+        <div class="quick-row-bar">
+          <span>Tambah:</span>
+          <select id="stepPanels" onchange="changeStep('panels', this.value)">
+            <option value="3">3 baris</option>
+            <option value="5" selected>5 baris</option>
+            <option value="10">10 baris</option>
+          </select>
+          <button type="button" class="act-btn" id="btnAddPanels" onclick="addRows('panels')">+ 5 baris</button>
+          <button type="button" class="act-btn sec" onclick="newBlankFile()">New blank file</button>
+          <button type="button" class="act-btn grn" onclick="quickSaveProject()">Save file</button>
         </div>
       </div>
     </div>
 
     <!-- STOCK SHEETS -->
-    <div class="card">
-      <div class="card-header">
-        <span>Stock sheets</span>
-        <div class="menu-box">
-          <button class="icon-btn" onclick="toggleMenu('menuStock', event)">&#9776;</button>
+    <div class="section-card">
+      <div class="section-bar">
+        <div class="section-left" onclick="toggleSection('stockBody')">
+          <span>&#9670; Stock sheets</span>
+        </div>
+        <div class="section-right">
+          <button type="button" class="sec-icon-btn" onclick="toggleMenu('menuStock', event)">&#9776;</button>
+          <button type="button" class="sec-icon-btn" onclick="toggleSection('stockBody')">&#8964;</button>
           <div class="dropdown-menu" id="menuStock">
-            <button class="dropdown-item" onclick="addStockRow()">Add new line</button>
-            <button class="dropdown-item" onclick="loadList('stock')">Load list</button>
-            <button class="dropdown-item" onclick="saveList('stock')">Save list</button>
-            <button class="dropdown-item" onclick="toggleAllRows('stock')">Enable / Disable all</button>
-            <button class="dropdown-item" onclick="clearRows('stock')">Clear</button>
-            <button class="dropdown-item" onclick="exportCSV('stock')">Export to CSV</button>
-            <button class="dropdown-item" onclick="triggerImportCSV('stock')">Import from CSV</button>
-            <button class="dropdown-item" onclick="fillLabelsWithDimensions('stock')">Fill in labels with dimensions</button>
+            <button type="button" class="menu-item" onclick="addRows('stock')">Add new line</button>
+            <button type="button" class="menu-item" onclick="openProjectModal()">Load list</button>
+            <button type="button" class="menu-item" onclick="quickSaveProject()">Save list</button>
+            <button type="button" class="menu-item" onclick="toggleEnableAll('stock')">Enable / Disable all</button>
+            <button type="button" class="menu-item" onclick="clearTable('stock')">Clear</button>
+            <button type="button" class="menu-item" onclick="exportCSV('stock')">Export to CSV</button>
+            <button type="button" class="menu-item" onclick="triggerImport('stock')">Import from CSV</button>
+            <button type="button" class="menu-item" onclick="fillLabels('stock')">Fill in labels with dimensions</button>
           </div>
         </div>
       </div>
-      <div class="card-body">
+      <div class="sec-body" id="stockBody">
         <div class="table-wrap">
           <table>
             <thead>
               <tr><th id="thS1">Length</th><th id="thS2">Width</th><th>Qty</th><th>Material</th><th>Label</th><th>Aksi</th></tr>
             </thead>
-            <tbody id="stockBody"></tbody>
+            <tbody id="stockTbody"></tbody>
           </table>
+        </div>
+        <div class="quick-row-bar">
+          <span>Tambah:</span>
+          <select id="stepStock" onchange="changeStep('stock', this.value)">
+            <option value="3">3 baris</option>
+            <option value="5" selected>5 baris</option>
+            <option value="10">10 baris</option>
+          </select>
+          <button type="button" class="act-btn" id="btnAddStock" onclick="addRows('stock')">+ 5 baris</button>
         </div>
       </div>
     </div>
 
     <!-- OPTIONS -->
-    <div class="card">
-      <div class="card-header"><span>Options</span></div>
-      <div class="card-body">
-        <div class="opt-item">
-          <span>Cut / blade / kerf thickness (<span id="unitText">cm</span>)</span>
-          <input id="optKerf" type="number" step="0.05" value="0.2" style="width:82px;margin:0;" onchange="syncFromUI()">
+    <div class="section-card">
+      <div class="section-bar">
+        <div class="section-left" onclick="toggleSection('optionsBody')"><span>&#9881; Options</span></div>
+        <button type="button" class="sec-icon-btn" onclick="toggleSection('optionsBody')">&#8964;</button>
+      </div>
+      <div class="sec-body" id="optionsBody">
+        <div class="opt-row">
+          <span>Cut / blade / kerf thickness (<span id="unitLabel">cm</span>)</span>
+          <input type="number" id="optKerf" step="0.05" value="0.2">
         </div>
-        <div class="opt-item">
+        <div class="opt-row">
           <span>Labels on panels</span>
-          <label class="switch"><input type="checkbox" id="optLabels" onchange="renderAllSheets()"><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" id="optLabels" onchange="renderSheets()"><span class="slider"></span></label>
         </div>
-        <div class="opt-item">
+        <div class="opt-row">
           <span>Use only one sheet from stock</span>
           <label class="switch"><input type="checkbox" id="optOneSheet"><span class="slider"></span></label>
         </div>
-        <div class="opt-item">
+        <div class="opt-row">
           <span>Consider material</span>
           <label class="switch"><input type="checkbox" id="optMaterial"><span class="slider"></span></label>
         </div>
-        <div class="opt-item">
-          <span>Consider grain direction</span>
+        <div class="opt-row">
+          <span>Consider grain direction (&harr; &#8597;)</span>
           <label class="switch"><input type="checkbox" id="optGrain"><span class="slider"></span></label>
         </div>
       </div>
     </div>
 
     <!-- POLA POTONG -->
-    <div class="card">
-      <div class="card-header"><span>Pola Potong</span></div>
-      <div class="card-body">
-        <div class="toolbar">
-          <button class="tool-btn" onclick="changeZoom(-0.2)">&#128269;-</button>
-          <button class="tool-btn" onclick="changeZoom(0.2)">&#128269;+</button>
-          <button class="tool-btn" id="btnZoomReset" onclick="resetZoom()">100%</button>
-          <div class="sep"></div>
-          <button class="tool-btn" onclick="changeFont(2)">AA&#8593;</button>
-          <button class="tool-btn" onclick="changeFont(-2)">AA&#8595;</button>
-          <div class="sep"></div>
-          <button class="tool-btn active" id="btnColor" onclick="toggleOpt('color')">Warna</button>
-          <button class="tool-btn active" id="btnDim" onclick="toggleOpt('dimensions')">Ukuran</button>
-          <button class="tool-btn active" id="btnCuts" onclick="toggleOpt('cutsOrder')">Urutan</button>
-          <button class="tool-btn active" id="btnRotate" onclick="toggleOpt('rotated')">90°</button>
+    <div class="section-card">
+      <div class="section-bar">
+        <div class="section-left" onclick="toggleSection('diagramBody')"><span>&#9635; Pola Potong</span></div>
+        <button type="button" class="sec-icon-btn" onclick="toggleSection('diagramBody')">&#8964;</button>
+      </div>
+      <div class="sec-body" id="diagramBody">
+        <div class="canvas-toolbar">
+          <button type="button" class="tb-btn active" id="tbPan" title="Pan / Lock" onclick="showToast('Geser area gambar untuk menggeser tampilan')">&#128275;</button>
+          <div class="tb-sep"></div>
+          <button type="button" class="tb-btn" title="Zoom Out" onclick="adjZoom(-0.2)">&#128269;-</button>
+          <button type="button" class="tb-btn" title="Zoom In" onclick="adjZoom(0.2)">&#128269;+</button>
+          <button type="button" class="tb-btn" id="tbResetZoom" title="Reset Zoom" onclick="resetZoom()">100%</button>
+          <div class="tb-sep"></div>
+          <button type="button" class="tb-btn" title="Increase Font Size" onclick="adjFont(2)">AA&#8593;</button>
+          <button type="button" class="tb-btn" title="Decrease Font Size" onclick="adjFont(-2)">AA&#8595;</button>
+          <div class="tb-sep"></div>
+          <button type="button" class="tb-btn active" id="tbColor" title="Color filled panels" onclick="toggleView('color')">&#127912;</button>
+          <button type="button" class="tb-btn active" id="tbDim" title="Dimensions" onclick="toggleView('dimensions')">&#128207;</button>
+          <button type="button" class="tb-btn active" id="tbCuts" title="Cuts order" onclick="toggleView('cutsOrder')">&#8801;</button>
+          <button type="button" class="tb-btn active" id="tbRot" title="Rotate 90°" onclick="toggleView('rotated')">&#8635;</button>
         </div>
-        <div id="canvases"></div>
+        <div id="sheetsContainer"></div>
       </div>
     </div>
 
     <!-- GLOBAL STATISTICS -->
-    <div class="card">
-      <div class="card-header"><span>Global statistics</span></div>
-      <div class="card-body">
-        <table id="statsTable">
-          <tr><td colspan="2">Tekan tombol hijau &#9654; untuk menghitung pola potong.</td></tr>
+    <div class="section-card">
+      <div class="section-bar">
+        <div class="section-left" onclick="toggleSection('statsBody')"><span>Global statistics</span></div>
+        <button type="button" class="sec-icon-btn" onclick="toggleSection('statsBody')">&#8964;</button>
+      </div>
+      <div class="sec-body" id="statsBody">
+        <table class="stats-table" id="statsTable">
+          <tr><td colspan="2">Tekan tombol &#9654; untuk menghitung pola potong.</td></tr>
         </table>
       </div>
     </div>
 
     <!-- CUTS -->
-    <div class="card">
-      <div class="card-header"><span>Cuts</span></div>
-      <div class="card-body">
+    <div class="section-card">
+      <div class="section-bar">
+        <div class="section-left" onclick="toggleSection('cutsBodyCard')"><span>Cuts</span></div>
+        <button type="button" class="sec-icon-btn" onclick="toggleSection('cutsBodyCard')">&#8964;</button>
+      </div>
+      <div class="sec-body" id="cutsBodyCard">
         <div class="table-wrap">
           <table>
             <thead><tr><th>#</th><th>Lembar</th><th>Cut</th><th>Result</th></tr></thead>
-            <tbody id="cutsBody"></tbody>
+            <tbody id="cutsTbody"></tbody>
           </table>
         </div>
       </div>
     </div>
   </div>
 
-  <button class="fab-run" title="Hitung Pola Potong" onclick="optimize()">&#9654;</button>
-  <input type="file" id="csvInput" accept=".csv,text/csv" style="display:none;" onchange="handleCSVFile(event)">
+  <button type="button" class="fab-play" title="Run Optimizer" onclick="optimize()">&#9654;</button>
+  <div class="toast-pill" id="toastBox">&#9635; <span id="toastMsg"></span></div>
+  <input type="file" id="csvPicker" accept=".csv,text/csv" style="display:none;" onchange="onCsvSelected(event)">
 
   <!-- MODAL SETTINGS -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-card">
-      <div class="modal-header">
+  <div class="modal-bg" id="modalSettings">
+    <div class="modal-box">
+      <div class="modal-hd">
         <span>Settings</span>
-        <button class="icon-btn" style="color:#555;" onclick="closeSettings()">&#10005;</button>
+        <button type="button" class="hdr-btn" style="color:#333;" onclick="closeModal('modalSettings')">&#10005;</button>
       </div>
-      <div class="modal-body">
-        <div class="setting-row">
+      <div class="modal-bd">
+        <div class="set-row">
           <span>Units</span>
-          <select id="setUnit">
+          <select id="sUnit">
             <option value="generic">Generic (16.5)</option>
             <option value="mm">Millimeters (16.5 mm)</option>
             <option value="cm" selected>Centimeters (16.5 cm)</option>
             <option value="inch">Inches (16.5")</option>
           </select>
         </div>
-        <div class="setting-row">
+        <div class="set-row">
           <span>Dimensions order</span>
-          <select id="setDimOrder">
-            <option value="lw" selected>Length × Width</option>
-            <option value="wl">Width × Length</option>
+          <select id="sOrder">
+            <option value="lw" selected>Length &times; Width</option>
+            <option value="wl">Width &times; Length</option>
           </select>
         </div>
-        <div class="setting-row">
+        <div class="set-row">
           <span>Decimal places</span>
-          <input type="number" id="setDecimals" min="0" max="3" value="1">
+          <input type="number" id="sDec" min="0" max="3" value="1">
         </div>
-        <div class="setting-row">
+        <div class="set-row">
           <span>Minimum trim dimension</span>
-          <input type="number" id="setMinTrim" min="0" step="0.1" value="0">
+          <input type="number" id="sTrim" min="0" step="0.1" value="0">
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="secondary" onclick="closeSettings()">Cancel</button>
-        <button onclick="saveSettings()">Ok</button>
+      <div class="modal-ft">
+        <button type="button" class="act-btn sec" onclick="closeModal('modalSettings')">Cancel</button>
+        <button type="button" class="act-btn" onclick="applySettings()">Ok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SAVE / OPEN PROJECTS -->
+  <div class="modal-bg" id="modalProjects">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <span>File Proyek Tersimpan</span>
+        <button type="button" class="hdr-btn" style="color:#333;" onclick="closeModal('modalProjects')">&#10005;</button>
+      </div>
+      <div class="modal-bd">
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <input type="text" id="projNameField" placeholder="Nama file (mis. Kitchen Set)" style="flex:1;padding:7px;border:1px solid #cfd8dc;border-radius:4px;">
+          <button type="button" class="act-btn grn" onclick="saveNamedProject()">Save</button>
+        </div>
+        <div id="projListBox"></div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" class="act-btn sec" onclick="newBlankFile()">New blank file</button>
+        <button type="button" class="act-btn" onclick="closeModal('modalProjects')">Tutup</button>
       </div>
     </div>
   </div>
 
   <script>
-    const unitFactors = { cm: 1, mm: 10, inch: 1 / 2.54, generic: 1 };
-    const unitSuffix = { cm: " cm", mm: " mm", inch: '"', generic: "" };
+    var PROJ_STORAGE = "syarifcutlist_files_v2";
+    var unitFactor = { cm: 1, mm: 10, inch: 1 / 2.54, generic: 1 };
+    var unitSuffix = { cm: " cm", mm: " mm", inch: '"', generic: "" };
 
-    let settings = {
-      unit: "cm",
-      dimOrder: "lw",
-      decimals: 1,
-      minTrim: 0
-    };
+    var cfg = { unit: "cm", order: "lw", dec: 1, trim: 0 };
+    var stepCfg = { panels: 5, stock: 5 };
+    var viewCfg = { zoom: 1.0, font: 11, color: true, dimensions: true, cutsOrder: true, rotated: true };
+    var palette = ["#fdebd0", "#d4efdf", "#fadbd8", "#fcf3cf", "#e8daef", "#d6eaf8", "#f6ddcc"];
 
-    let panelsData = [
-      { d1: 100, d2: 15, qty: 2, mat: "", label: "", enabled: true },
-      { d1: 47, d2: 15, qty: 2, mat: "", label: "", enabled: true },
-      { d1: 97, d2: 47, qty: 1, mat: "", label: "", enabled: true },
-      { d1: 94, d2: 47, qty: 1, mat: "", label: "", enabled: true },
-      { d1: 75, d2: 47, qty: 2, mat: "", label: "", enabled: true },
-      { d1: 97, d2: 75, qty: 1, mat: "", label: "", enabled: true }
-    ];
+    var panels = [];
+    var stock = [];
+    var sheetsCache = [];
+    var csvTarget = "panels";
+    var toastTimer = null;
 
-    let stockData = [
-      { d1: 122, d2: 244, qty: 2, mat: "", label: "", enabled: true }
-    ];
-
-    let importTarget = "panels";
-    let lastSheets = [];
-
-    const viewState = {
-      zoom: 1.0,
-      fontSize: 11,
-      color: true,
-      dimensions: true,
-      cutsOrder: true,
-      rotated: true
-    };
-
-    const pastelColors = ["#fdebd0", "#d4efdf", "#fadbd8", "#fcf3cf", "#e8daef", "#d6eaf8", "#f6ddcc"];
-
-    function fmtNum(val) {
-      const n = Number(val);
-      if (isNaN(n)) return "0";
-      return n.toFixed(settings.decimals).replace(/\.?0+$/, (m) => settings.decimals === 0 ? "" : m);
+    function makeBlankRows(n, fillStock) {
+      var arr = [];
+      for (var i = 0; i < n; i++) {
+        if (fillStock && i === 0) {
+          arr.push({ d1: 122, d2: 244, qty: 1, mat: "", label: "", enabled: true });
+        } else {
+          arr.push({ d1: "", d2: "", qty: 1, mat: "", label: "", enabled: true });
+        }
+      }
+      return arr;
     }
 
-    function fmtDim(val) {
-      return fmtNum(val) + unitSuffix[settings.unit];
+    function showToast(msg) {
+      var box = document.getElementById("toastBox");
+      document.getElementById("toastMsg").textContent = msg;
+      box.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { box.classList.remove("show"); }, 2200);
     }
 
-    function updateHeaders() {
-      const isLW = settings.dimOrder === "lw";
-      document.getElementById("thP1").textContent = isLW ? "Length" : "Width";
-      document.getElementById("thP2").textContent = isLW ? "Width" : "Length";
-      document.getElementById("thS1").textContent = isLW ? "Length" : "Width";
-      document.getElementById("thS2").textContent = isLW ? "Width" : "Length";
-      document.getElementById("unitText").textContent = unitSuffix[settings.unit].trim() || "unit";
+    function toggleSection(id) {
+      document.getElementById(id).classList.toggle("collapsed");
     }
 
-    function renderTable(type) {
-      const arr = type === "panels" ? panelsData : stockData;
-      const tbody = document.getElementById(type === "panels" ? "panelsBody" : "stockBody");
+    function toggleMenu(id, ev) {
+      ev.stopPropagation();
+      var all = document.querySelectorAll(".dropdown-menu");
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id !== id) all[i].classList.remove("open");
+      }
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    document.addEventListener("click", function() {
+      var all = document.querySelectorAll(".dropdown-menu");
+      for (var i = 0; i < all.length; i++) all[i].classList.remove("open");
+    });
+
+    function changeStep(type, val) {
+      var n = parseInt(val, 10);
+      if (n !== 3 && n !== 5 && n !== 10) n = 5;
+      stepCfg[type] = n;
+      if (type === "panels") document.getElementById("btnAddPanels").textContent = "+ " + n + " baris";
+      else document.getElementById("btnAddStock").textContent = "+ " + n + " baris";
+    }
+
+    function addRows(type) {
+      var n = stepCfg[type] || 5;
+      var target = type === "panels" ? panels : stock;
+      for (var i = 0; i < n; i++) {
+        target.push({ d1: "", d2: "", qty: 1, mat: "", label: "", enabled: true });
+      }
+      renderGrid(type);
+      showToast(n + " baris ditambahkan ke " + (type === "panels" ? "Panels" : "Stock sheets"));
+    }
+
+    function renderGrid(type) {
+      var list = type === "panels" ? panels : stock;
+      var tbody = document.getElementById(type === "panels" ? "panelsTbody" : "stockTbody");
       tbody.innerHTML = "";
-      arr.forEach((row, idx) => {
-        const tr = document.createElement("tr");
-        tr.style.opacity = row.enabled ? "1" : "0.5";
-        tr.innerHTML = `
-          <td><input type="number" step="any" value="${row.d1}" onchange="updateCell('${type}',${idx},'d1',this.value)"></td>
-          <td><input type="number" step="any" value="${row.d2}" onchange="updateCell('${type}',${idx},'d2',this.value)"></td>
-          <td><input type="number" min="1" value="${row.qty}" style="width:46px;" onchange="updateCell('${type}',${idx},'qty',this.value)"></td>
-          <td><input type="text" class="wide" value="${row.mat}" placeholder="Material" onchange="updateCell('${type}',${idx},'mat',this.value)"></td>
-          <td><input type="text" class="wide" value="${row.label}" placeholder="Label" onchange="updateCell('${type}',${idx},'label',this.value)"></td>
-          <td class="row-actions">
-            <button class="${row.enabled ? "btn-on" : "btn-off"}" onclick="toggleRow('${type}',${idx})">&#10003;</button>
-            <button class="btn-del" onclick="deleteRow('${type}',${idx})">&#10005;</button>
-          </td>
-        `;
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        var tr = document.createElement("tr");
+        tr.style.opacity = r.enabled ? "1" : "0.5";
+        tr.innerHTML =
+          '<td><input type="number" step="any" value="' + r.d1 + '" onchange="setVal(\'' + type + '\',' + i + ',\'d1\',this.value)"></td>' +
+          '<td><input type="number" step="any" value="' + r.d2 + '" onchange="setVal(\'' + type + '\',' + i + ',\'d2\',this.value)"></td>' +
+          '<td><input type="number" min="1" value="' + r.qty + '" style="width:46px;" onchange="setVal(\'' + type + '\',' + i + ',\'qty\',this.value)"></td>' +
+          '<td><input type="text" class="wide" value="' + esc(r.mat) + '" onchange="setVal(\'' + type + '\',' + i + ',\'mat\',this.value)"></td>' +
+          '<td><input type="text" class="wide" value="' + esc(r.label) + '" onchange="setVal(\'' + type + '\',' + i + ',\'label\',this.value)"></td>' +
+          '<td>' +
+          '<button type="button" class="mini-btn ' + (r.enabled ? "on-btn" : "off-btn") + '" onclick="toggleRow(\'' + type + '\',' + i + ')">&#10003;</button>' +
+          '<button type="button" class="mini-btn del-btn" onclick="delRow(\'' + type + '\',' + i + ')">&#10005;</button>' +
+          '</td>';
         tbody.appendChild(tr);
-      });
+      }
     }
 
-    function updateCell(type, idx, field, val) {
-      const arr = type === "panels" ? panelsData : stockData;
-      if (field === "d1" || field === "d2") arr[idx][field] = parseFloat(val) || 0;
-      else if (field === "qty") arr[idx][field] = Math.max(1, parseInt(val, 10) || 1);
-      else arr[idx][field] = val;
+    function setVal(type, idx, key, val) {
+      var list = type === "panels" ? panels : stock;
+      if (key === "d1" || key === "d2") list[idx][key] = val === "" ? "" : (parseFloat(val) || 0);
+      else if (key === "qty") list[idx][key] = Math.max(1, parseInt(val, 10) || 1);
+      else list[idx][key] = val;
     }
 
     function toggleRow(type, idx) {
-      const arr = type === "panels" ? panelsData : stockData;
-      arr[idx].enabled = !arr[idx].enabled;
-      renderTable(type);
+      var list = type === "panels" ? panels : stock;
+      list[idx].enabled = !list[idx].enabled;
+      renderGrid(type);
     }
 
-    function deleteRow(type, idx) {
-      const arr = type === "panels" ? panelsData : stockData;
-      arr.splice(idx, 1);
-      renderTable(type);
+    function delRow(type, idx) {
+      var list = type === "panels" ? panels : stock;
+      list.splice(idx, 1);
+      renderGrid(type);
     }
 
-    function addPanelRow() {
-      panelsData.push({ d1: 50, d2: 30, qty: 1, mat: "", label: "", enabled: true });
-      renderTable("panels");
-      closeAllMenus();
+    function toggleEnableAll(type) {
+      var list = type === "panels" ? panels : stock;
+      var hasOn = list.some(function(x) { return x.enabled; });
+      list.forEach(function(x) { x.enabled = !hasOn; });
+      renderGrid(type);
+      showToast(hasOn ? "Semua baris dinonaktifkan" : "Semua baris diaktifkan");
     }
 
-    function addStockRow() {
-      stockData.push({ d1: 122, d2: 244, qty: 1, mat: "", label: "", enabled: true });
-      renderTable("stock");
-      closeAllMenus();
+    function clearTable(type) {
+      if (type === "panels") {
+        panels = makeBlankRows(stepCfg.panels || 5, false);
+        renderGrid("panels");
+        showToast("Panels cleared");
+      } else {
+        stock = makeBlankRows(stepCfg.stock || 5, false);
+        renderGrid("stock");
+        showToast("Stock panels deleted");
+      }
     }
 
-    function toggleAllRows(type) {
-      const arr = type === "panels" ? panelsData : stockData;
-      const anyEnabled = arr.some((r) => r.enabled);
-      arr.forEach((r) => (r.enabled = !anyEnabled));
-      renderTable(type);
-      closeAllMenus();
-    }
-
-    function clearRows(type) {
-      if (type === "panels") panelsData = [];
-      else stockData = [];
-      renderTable(type);
-      closeAllMenus();
-    }
-
-    function fillLabelsWithDimensions(type) {
-      const arr = type === "panels" ? panelsData : stockData;
-      arr.forEach((r) => {
-        r.label = `${fmtNum(r.d1)}×${fmtNum(r.d2)}`;
+    function fillLabels(type) {
+      var list = type === "panels" ? panels : stock;
+      list.forEach(function(x) {
+        if (x.d1 && x.d2) x.label = fmtNum(x.d1) + "x" + fmtNum(x.d2);
       });
-      renderTable(type);
-      closeAllMenus();
-    
+      renderGrid(type);
+      showToast("Label diisi otomatis dari ukuran");
+    }
+
+    function newBlankFile() {
+      stepCfg.panels = 5;
+      stepCfg.stock = 5;
+      document.getElementById("stepPanels").value = "5";
+      document.getElementById("stepStock").value = "5";
+      changeStep("panels", 5);
+      changeStep("stock", 5);
+      panels = makeBlankRows(
